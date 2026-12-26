@@ -597,12 +597,16 @@ input[type=password]{min-height:44px;font-size:16px;border:1px solid var(--line)
 <div class="sbox"><h3>3. Previewed imports (not public yet)</h3><ul class="stg" id="admList"></ul><button class="btn" type="button" id="admClear" hidden>Remove all imports</button>
 <h3 style="margin-top:20px">4. Publish</h3><p class="key" style="margin:0 0 10px">Choose how to add the previewed posts and places.</p>
 <fieldset style="border:0;margin:0 0 12px;padding:0;display:grid;gap:10px"><legend class="vh">How to add the previewed posts and places</legend>
-<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="radio" name="admMode" id="admModeNow" style="flex:none;width:18px;height:18px;margin:3px 0 0"><span><b>Update the current index directly</b><br><span class="note" id="admNowNote">Pick <code>index.html</code> in the website's folder. The new posts and places are written into that file.</span></span></label>
+<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="radio" name="admMode" id="admModePub" style="flex:none;width:18px;height:18px;margin:3px 0 0"><span><b>Publish to the website</b><br><span class="note">Saves the previewed posts to GitHub. Everyone sees them, usually within a few minutes. Needs a GitHub key.</span></span></label>
+<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="radio" name="admMode" id="admModeNow" style="flex:none;width:18px;height:18px;margin:3px 0 0"><span><b>Update the index on this computer</b><br><span class="note" id="admNowNote">Pick <code>index.html</code> in the website's folder. The new posts and places are written into that file. The website does not change until you upload it to GitHub.</span></span></label>
 <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="radio" name="admMode" id="admModeNew" style="flex:none;width:18px;height:18px;margin:3px 0 0"><span><b>Generate a new index</b><br><span class="note">Downloads a separate file with today's date in its name, <code id="admNewName"></code>. The current index is not changed.</span></span></label>
 </fieldset>
+<div id="admKeyBox" hidden style="margin-bottom:10px"><div class="f"><label for="admKey">GitHub key</label><input id="admKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></div>
+<p class="note" style="margin:6px 0 0">Used only to publish and never saved. It is forgotten when you lock admin or leave the page. Treat it like a password.</p>
+<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:600">How to get a key</summary><ol class="key" style="margin:8px 0 0;padding-left:20px"><li>Sign in to GitHub as the owner of the website's repository and open <a href="https://github.com/settings/personal-access-tokens/new?name=JPHD+atlas+publishing&amp;contents=write&amp;expires_in=90" target="_blank" rel="noopener">new fine-grained token</a>.</li><li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b id="admRepo"></b>.</li><li>Under <b>Permissions</b>, check that <b>Contents</b> is <b>Read and write</b>. Add nothing else.</li><li>Generate the token, copy it, and keep it in a password manager. GitHub shows it only once.</li></ol></details></div>
 <div class="f"><label for="admPw2">Team password</label><input id="admPw2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 <div class="row" id="admSingleRow" hidden style="margin-top:8px"><button class="btn go" type="button" id="admSaveFile" disabled>Choose an option above</button></div>
-<p class="note" style="margin:8px 0 0">The team password is needed to encrypt the author credits again. Either way, the public website changes only after <code>index.html</code> is committed and pushed to GitHub.</p>
+<p class="note" style="margin:8px 0 0">The team password is needed to encrypt the author credits again. Only <b>Publish to the website</b> changes what visitors see.</p>
 <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Separate data files (not needed for the one-file website)</summary>
 <div class="row" style="margin-top:10px"><button class="btn" type="button" id="admDlData">Download data.json</button><button class="btn" type="button" id="admDlTeam">Download team.json</button><button class="btn" type="button" id="admCpData">Copy data.json</button></div>
 </details>
@@ -1968,6 +1972,7 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
         (r("#admGetMsg").textContent = ""),
         (r("#admOut").hidden = !0),
         (r("#admPw2").value = ""),
+        (r("#admKey").value = ""),
         t ? ((F = Ye().filter((n) => n && Array.isArray(n.posts) && !re({ schemaVersion: "1.0", posts: n.posts }).E.length)), kt()) : (F = []),
         e || ht());
     },
@@ -2175,16 +2180,19 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
         r("#admSaveFile").addEventListener("click", (l) =>
           u(l.currentTarget, async () => {
             if (!F.length) throw new Error("Nothing to add yet. Preview a JSON file in step 2 first.");
-            return r("#admModeNow").checked ? updateIndex() : newIndex();
+            return r("#admModePub").checked ? publishSite() : r("#admModeNow").checked ? updateIndex() : newIndex();
           }),
         ));
       const label = () => {
         const b = r("#admSaveFile");
         r("#admNewName").textContent = indexName();
-        b.disabled = !r("#admModeNow").checked && !r("#admModeNew").checked;
-        b.textContent = b.disabled ? "Choose an option above" : r("#admModeNow").checked ? "Update index.html" : "Generate " + indexName();
+        const pub = r("#admModePub").checked;
+        r("#admKeyBox").hidden = !pub;
+        b.disabled = !pub && !r("#admModeNow").checked && !r("#admModeNew").checked;
+        b.textContent = b.disabled ? "Choose an option above" : pub ? "Publish to website" : r("#admModeNow").checked ? "Update index.html" : "Generate " + indexName();
       };
-      (r("#admModeNow").addEventListener("change", label), r("#admModeNew").addEventListener("change", label), label());
+      r("#admRepo").textContent = SITE.repo.split("/")[1];
+      (r("#admModePub").addEventListener("change", label), r("#admModeNow").addEventListener("change", label), r("#admModeNew").addEventListener("change", label), label());
       window.showOpenFilePicker ||
         (r("#admNowNote").textContent =
           "This browser cannot write to your folder, so an updated index.html is downloaded for you to replace the old one with. Chrome and Edge on a computer can update it directly.");
@@ -2957,7 +2965,7 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
     return n.json();
   }
   async function We(t, e, n) {
-    const a = await vn(t),
+    const a = typeof t == "string" ? await vn(t) : t,
       u = Zt(a.salt),
       l = Zt(a.iv),
       g = Zt(a.ct),
@@ -3163,6 +3171,109 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
       throw new Error(file.name + " could not be written, so it was not changed. Generate a new index instead.");
     }
     return "Updated " + file.name + ": it now holds " + k(R.length) + " posts and " + k($.length) + " places. Commit and push it to GitHub to update the website.";
+  }
+  // Where Publish to website saves. Change these if the repository, branch or address changes.
+  const SITE = { repo: "rt2927/JPHD_Map_1", branch: "publish/github-pages", file: "index.html", url: "https://rt2927.github.io/JPHD_Map_1/" };
+  async function gitHub(key, method, body) {
+    let res;
+    try {
+      res = await fetch("https://api.github.com/repos/" + SITE.repo + "/contents/" + SITE.file + (body ? "" : "?ref=" + encodeURIComponent(SITE.branch)), {
+        method,
+        cache: "no-store",
+        headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", Authorization: "Bearer " + key },
+        body: body && JSON.stringify(body),
+      });
+    } catch {
+      throw new Error(
+        body
+          ? "The connection dropped while saving, so it may or may not have been published. Check the website in a few minutes before trying again."
+          : "GitHub could not be reached. Nothing was published. Check your connection and try again.",
+      );
+    }
+    if (res.ok) return res.json();
+    if (res.status === 409) return null;
+    throw new Error(
+      (res.status === 401
+        ? "GitHub did not accept this key. It may be mistyped, expired or cancelled."
+        : res.status === 403 || res.status === 404
+          ? "This key cannot change the website. Check that it covers " + SITE.repo + " with Contents set to Read and write."
+          : "GitHub returned an error (" + res.status + "). Try again in a few minutes.") + " Nothing was published.",
+    );
+  }
+  // Starts from the newest page on GitHub, so posts published from another computer are kept.
+  async function publishSite() {
+    const key = r("#admKey").value.trim(),
+      pw = r("#admPw2").value.trim();
+    if (!key) throw new Error("Enter the GitHub key first.");
+    if (!/^github_pat_\w+$/.test(key)) throw new Error("Use a fine-grained GitHub key, which starts with github_pat_. Other kinds can reach more than this website.");
+    if (!pw) throw new Error("Enter the team password first.");
+    const samples = F.reduce((t, e) => t + e.posts.filter((n) => /^Example:/.test(n.title)).length, 0);
+    if (samples) throw new Error("The preview still holds " + k(samples) + " sample post" + (samples === 1 ? "" : "s") + " from the example file. Remove that import in step 3 first.");
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const now = await gitHub(key, "GET");
+      let text, data, blob;
+      try {
+        text = new TextDecoder().decode(Zt(now.content.replace(/\s/g, "")));
+        data = blockOf(text, "jphd-data");
+        blob = blockOf(text, "jphd-team");
+      } catch {}
+      if (!data || !Array.isArray(data.a) || !Array.isArray(data.p) || !blob) throw new Error("The page on GitHub is not a complete atlas, so nothing was published.");
+      let team;
+      try {
+        team = await We(blob, pw, (e) => Array.isArray(e.au));
+      } catch {
+        throw new Error("The team password is not right. Nothing was published.");
+      }
+      if (!pt) return "Admin was locked. Nothing was published.";
+      loadBase(data, team);
+      const count = F.reduce((t, e) => t + e.posts.length, 0),
+        sent = F.slice(),
+        fresh = le(),
+        credits = Cn(),
+        locked = await $n(pw, credits),
+        next = ce(ce(text, "jphd-data", fresh), "jphd-team", locked);
+      if (fresh.a.length < data.a.length) throw new Error("The new page would hold fewer posts than the website, so nothing was published.");
+      const saved = await gitHub(key, "PUT", {
+        message: "Add " + count + " post" + (count === 1 ? "" : "s") + " from the atlas admin page",
+        content: Xt(new TextEncoder().encode(next)),
+        sha: now.sha,
+        branch: SITE.branch,
+      });
+      // null means someone else saved in between: start again from their version
+      if (!saved) continue;
+      document.getElementById("jphd-data").textContent = JSON.stringify(fresh);
+      document.getElementById("jphd-team").textContent = JSON.stringify(locked);
+      if (pt) {
+        ((F = F.filter((t) => !sent.includes(t))), Dt(), loadBase(fresh, credits), kt());
+        watchSite(next);
+      } else
+        try {
+          localStorage.removeItem(Ve);
+        } catch {}
+      return "Published " + k(count) + " post" + (count === 1 ? "" : "s") + " to GitHub. Waiting for the website to update\u2026 You can keep working.";
+    }
+    throw new Error("Someone else is publishing at the same time. Nothing was published. Try again in a minute.");
+  }
+  function loadBase(data, team) {
+    ((E = data),
+      (Je = data.p.map((t) => ({ n: t[0], y: t[1], x: t[2], c: t[3], r: t[4], v: t[5] }))),
+      (ae = data.a.map((t, e) => ({ d: t[0], u: t[1], ti: t[2], t: t[3], au: team.au[e] || "", l: t[4], w: t[5] || 0, sr: team.src[e] }))),
+      (rt = team),
+      ht());
+  }
+  let watching = 0;
+  async function watchSite(next) {
+    const id = ++watching,
+      say = (t) => id === watching && pt && (r("#admMsg").textContent = t);
+    for (let i = 0; i < 30; i++) {
+      await new Promise((t) => setTimeout(t, 10000));
+      if (id !== watching) return;
+      try {
+        if ((await (await fetch(SITE.url + "?check=" + Date.now(), { cache: "no-store" })).text()) === next)
+          return say("The website is live with the new posts. Anyone who visited in the last 10 minutes may need to reload.");
+      } catch {}
+    }
+    say("The posts are saved on GitHub, but the website has not updated yet. Check it again in a few minutes.");
   }
   const En = () =>
       /<script src="[^"]*datamaps\.world/.test(Ht)

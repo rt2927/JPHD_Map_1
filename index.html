@@ -360,6 +360,7 @@ input[type=password]{min-height:44px;font-size:16px;border:1px solid var(--line)
 .wl2{color:var(--mut)}
 .pv{max-height:220px;overflow:auto;margin-bottom:10px}
 .stg{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.stg .dt{white-space:normal}
 .stg li{border-top:1px solid var(--line);padding-top:8px;display:flex;gap:10px;justify-content:space-between;align-items:start;font-size:14px}
 .fields{font-size:14px;margin:0 0 12px;display:grid;gap:2px}
 .fields dt{font-weight:700;margin-top:6px}
@@ -596,8 +597,8 @@ input[type=password]{min-height:44px;font-size:16px;border:1px solid var(--line)
 <div class="sbox"><h3>3. Previewed imports (not public yet)</h3><ul class="stg" id="admList"></ul><button class="btn" type="button" id="admClear" hidden>Remove all imports</button>
 <h3 style="margin-top:20px">4. Publish</h3><p class="key" style="margin:0 0 10px">Choose how to add the previewed posts and places.</p>
 <fieldset style="border:0;margin:0 0 12px;padding:0;display:grid;gap:10px"><legend class="vh">How to add the previewed posts and places</legend>
-<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="radio" name="admMode" id="admModeNow" style="margin-top:5px"><span><b>Update the current index directly</b><br><span class="note" id="admNowNote">Pick <code>index.html</code> in the website's folder. The new posts and places are written into that file.</span></span></label>
-<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="radio" name="admMode" id="admModeNew" style="margin-top:5px"><span><b>Generate a new index</b><br><span class="note">Downloads a separate file with today's date in its name, <code id="admNewName"></code>. The current index is not changed.</span></span></label>
+<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="radio" name="admMode" id="admModeNow" style="flex:none;width:18px;height:18px;margin:3px 0 0"><span><b>Update the current index directly</b><br><span class="note" id="admNowNote">Pick <code>index.html</code> in the website's folder. The new posts and places are written into that file.</span></span></label>
+<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="radio" name="admMode" id="admModeNew" style="flex:none;width:18px;height:18px;margin:3px 0 0"><span><b>Generate a new index</b><br><span class="note">Downloads a separate file with today's date in its name, <code id="admNewName"></code>. The current index is not changed.</span></span></label>
 </fieldset>
 <div class="f"><label for="admPw2">Team password</label><input id="admPw2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 <div class="row" id="admSingleRow" hidden style="margin-top:8px"><button class="btn go" type="button" id="admSaveFile" disabled>Choose an option above</button></div>
@@ -1455,7 +1456,7 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
         p = Ne(),
         d = Math.max(1, ...[...e.values()].filter((y) => y.k !== J).map((y) => y.n));
       let h = a ? `<rect class="mm-sea" width="${l}" height="${g}"/>` : `<path class="mm-sea" d="${s({ type: "Sphere" })}"/>`;
-      ((h += `<path class="mm-grat" d="${s(Ue || (Ue = d3.geoGraticule10()))}"/>`),
+      ((h += `<path class="mm-grat" d="${s(Ue || (Ue = d3.geoGraticule10())) || ""}"/>`),
         (_ || []).forEach((y, x) => {
           const v = p[x],
             b = v && e.get(v),
@@ -1465,7 +1466,7 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
               ? `<path class="mm-land has${A.terr === v ? " sel" : ""}" d="${C}" data-mmterr="${w(v)}" style="fill-opacity:${(a && A.terr !== v ? 0.08 : 0.12 + 0.45 * Math.sqrt(b.n / d)).toFixed(2)}"><title>${w(v)}: ${k(b.n)} post${b.n === 1 ? "" : "s"}, ${k(b.places.length)} location${b.places.length === 1 ? "" : "s"}</title></path>`
               : `<path class="mm-land" d="${C}"/>`);
         }),
-        a && n.k === "United States" && Q && (h += `<path class="mm-st" d="${s(Q)}"/>`));
+        a && n.k === "United States" && Q && (h += `<path class="mm-st" d="${s(Q) || ""}"/>`));
       const i = [];
       if (n) {
         const y = n.places.slice().sort((b, C) => T.get(b) - T.get(C)),
@@ -2119,6 +2120,7 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
           Qe(g);
         }),
         r("#admCheck").addEventListener("click", () => {
+          dropChecked();
           const l = r("#admPaste").value;
           if (!l.trim()) {
             r("#admResult").innerHTML = '<p class="err" style="margin-top:12px">Paste the JSON first.</p>';
@@ -3076,8 +3078,11 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
     $t = (t) => t && typeof t == "object" && !Array.isArray(t),
     Mt = (t, e, n) => typeof t == "string" && t.trim().length >= e && t.length <= n,
     jt = (t, e, n) => typeof t == "number" && isFinite(t) && t >= e && t <= n;
+  // A new file or paste replaces the one checked before it, even when it is refused.
+  const dropChecked = () => ((V = null), (r("#admApply").hidden = !0));
   async function Qe(t) {
     if (t) {
+      dropChecked();
       if (t.size > 5 * 1024 * 1024) {
         r("#admResult").innerHTML = '<p class="err" style="margin-top:12px">That file is over 5 MB. Split it into smaller files.</p>';
         return;

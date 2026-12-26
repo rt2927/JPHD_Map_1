@@ -559,7 +559,7 @@ input[type=password]{min-height:44px;font-size:16px;border:1px solid var(--line)
 </div>
 <div id="tbody" hidden></div>
 <div id="adminWrap" class="adm" hidden>
-<div class="sh"><div><h2>Administrator: add data</h2><p>Add or update posts from a JSON file that follows the atlas import schema. Each file is checked here in the browser. Added posts are staged in this browser and show across the atlas while the administrator is signed in; export the website files to publish them for everyone.</p></div></div>
+<div class="sh"><div><h2>Administrator: add data</h2><p>Add or update posts from a JSON file that follows the atlas import schema. Each file is checked here in the browser. Adding posts here is only a preview: they show in this browser while the administrator is signed in, and visitors do not see them until you publish in step 4.</p></div></div>
 <div class="lockbox" id="admLock">
 <div class="lockform">
 <div class="f"><label for="admPw">Administrator password</label><input id="admPw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>
@@ -584,13 +584,15 @@ input[type=password]{min-height:44px;font-size:16px;border:1px solid var(--line)
 <div class="drop" id="admDrop"><p style="margin:0 0 10px">Drop a .json file here, or</p><button class="btn go" type="button" id="admPick">Choose JSON file</button><input type="file" id="admFile" accept=".json,application/json" class="vh" tabindex="-1" aria-hidden="true"></div>
 <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Or paste JSON</summary><textarea class="csv" id="admPaste" aria-label="Paste import JSON" spellcheck="false"></textarea><button class="btn" type="button" id="admCheck" style="margin-top:8px">Check pasted JSON</button></details>
 <div id="admResult" aria-live="polite"></div>
-<button class="btn go" type="button" id="admApply" hidden>Add to atlas</button>
+<button class="btn go" type="button" id="admApply" hidden>Preview in atlas</button>
 </div>
-<div class="sbox"><h3>3. Staged imports</h3><ul class="stg" id="admList"></ul><button class="btn" type="button" id="admClear" hidden>Remove all imports</button>
-<h3 style="margin-top:20px">4. Publish</h3><p class="key" style="margin:0 0 10px">For the website, replace <code>data.json</code> and <code>team.json</code> with these files. The team file is encrypted again, so enter the team password first.</p>
+<div class="sbox"><h3>3. Previewed imports (not public yet)</h3><ul class="stg" id="admList"></ul><button class="btn" type="button" id="admClear" hidden>Remove all imports</button>
+<h3 style="margin-top:20px">4. Publish</h3><ol class="key" style="margin:0 0 10px;padding-left:20px"><li>Enter the team password, so the team data can be encrypted again.</li><li>Choose <b>Save updated index.html</b>.</li><li>Replace <code>index.html</code> in the website's GitHub folder with the saved file. Keep the name exactly <code>index.html</code>.</li><li>Commit and push. Visitors see the new posts once GitHub Pages finishes updating, usually within a few minutes.</li></ol>
 <div class="f"><label for="admPw2">Team password</label><input id="admPw2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-<div class="row" style="margin-top:10px"><button class="btn go" type="button" id="admDlData">Download data.json</button><button class="btn" type="button" id="admDlTeam">Download team.json</button><button class="btn" type="button" id="admCpData">Copy data.json</button></div>
-<div class="row" id="admSingleRow" hidden style="margin-top:8px"><button class="btn go" type="button" id="admSaveFile">Save updated copy of this file</button></div>
+<div class="row" id="admSingleRow" hidden style="margin-top:8px"><button class="btn go" type="button" id="admSaveFile">Save updated index.html</button></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Separate data files (not needed for the one-file website)</summary>
+<div class="row" style="margin-top:10px"><button class="btn" type="button" id="admDlData">Download data.json</button><button class="btn" type="button" id="admDlTeam">Download team.json</button><button class="btn" type="button" id="admCpData">Copy data.json</button></div>
+</details>
 <p class="note" id="admMsg" aria-live="polite"></p><textarea class="csv" id="admOut" readonly hidden aria-label="Exported text"></textarea>
 </div>
 </div>
@@ -1960,22 +1962,22 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
         F.map(
           (e) =>
             `<li><span><b>${w(e.name)}</b><br><span class="dt">${k(e.posts.length)} post${e.posts.length === 1 ? "" : "s"} \xB7 added ${w(e.added)}</span>${e.source ? `<span class="note" style="display:block">${w(e.source)}</span>` : ""}</span><button class="btn" type="button" data-unstage="${w(e.id)}">Remove</button></li>`,
-        ).join("") || '<li class="note">No imports staged yet.</li>'),
+        ).join("") || '<li class="note">No imports previewed yet.</li>'),
         (r("#admClear").hidden = !F.length),
         (r("#admNote").textContent =
           (F.length
             ? k(t) +
-              " staged post" +
+              " previewed post" +
               (t === 1 ? "" : "s") +
               " from " +
               k(F.length) +
               " file" +
               (F.length === 1 ? "" : "s") +
-              " are showing across the atlas. "
+              " are showing in this browser only. Publish in step 4 to make them public. "
             : "Signed in as administrator. ") +
           (ut
-            ? "Staged imports are kept in this browser until you remove them."
-            : "This viewer cannot keep data, so staged imports last until you leave the page.")));
+            ? "Previews are kept in this browser until you remove them."
+            : "This viewer cannot keep data, so previews last until you leave the page.")));
     },
     Xe = function (t, e) {
       const n = r("#admResult"),
@@ -1997,7 +1999,7 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
       }
       ((V = { name: e, posts: t.posts, source: t.source }),
         (a.hidden = !1),
-        (a.textContent = "Add " + k(t.posts.length) + " post" + (t.posts.length === 1 ? "" : "s") + " to the atlas"),
+        (a.textContent = "Preview " + k(t.posts.length) + " post" + (t.posts.length === 1 ? "" : "s") + " in the atlas"),
         (n.innerHTML = `<p class="ok">${w(e)} matches the schema: ${k(t.posts.length)} post${t.posts.length === 1 ? "" : "s"} (${k(t.posts.length - o)} new, ${k(o)} update${o === 1 ? "" : "s"}) \xB7 ${k(s)} place mention${s === 1 ? "" : "s"}, ${k(g.size)} new place${g.size === 1 ? "" : "s"}</p>${
           t.Wn.length
             ? `<ul class="wl2">${t.Wn.slice(0, 20)
@@ -2119,10 +2121,10 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
             ht(),
             kt(),
             (r("#admResult").innerHTML =
-              `<p class="ok">Added ${k(o)} post${o === 1 ? "" : "s"}. They now show on the globe, in the lists and in the statistics${g ? "" : " until you leave this page"}.</p>`));
+              `<p class="ok">Previewing ${k(o)} post${o === 1 ? "" : "s"}. This is a preview in this browser only${g ? "" : ", until you leave this page"}. Visitors will not see ${o === 1 ? "it" : "them"} until you publish in step 4.</p>`));
         }),
         r("#admClear").addEventListener("click", () => {
-          ((F = []), Dt(), ht(), kt(), (r("#admResult").innerHTML = '<p class="note">All staged imports were removed.</p>'));
+          ((F = []), Dt(), ht(), kt(), (r("#admResult").innerHTML = '<p class="note">All previewed imports were removed. Posts already published stay on the website.</p>'));
         }),
         r("#admList").addEventListener("click", (l) => {
           const g = l.target.closest("[data-unstage]");
@@ -2148,7 +2150,7 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
         r("#admSaveFile").addEventListener("click", (l) =>
           u(l.currentTarget, async () => {
             const g = ce(ce(En(), "jphd-data", le()), "jphd-team", await tn());
-            return dt("JPHD_Globe_Atlas_updated_" + It() + ".html", g, "text/html");
+            return dt("index.html", g, "text/html");
           }),
         ));
     },

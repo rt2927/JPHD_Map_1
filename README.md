@@ -3,7 +3,6 @@ This is the Journal of Public Health Disaster's interactive visual map showcasin
 and Dr. Alexis Merdjanoff. 
 
 Here is our map: 
-https://www.rt2927.github.io/NYU_JPHD_MAP/
 https://rt2927.github.io/NYU_JPHD_MAP/
 
 

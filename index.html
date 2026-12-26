@@ -570,15 +570,22 @@ input[type=password]{min-height:44px;font-size:16px;border:1px solid var(--line)
 <div id="admBody" hidden>
 <div class="tbar"><p class="note" style="margin:0" id="admNote"></p><button class="btn" type="button" id="admLockBtn">Lock admin</button></div>
 <div class="tgrid">
-<div class="sbox"><h3>1. Get the schema</h3><p class="key" style="margin:0 0 8px">Every import file must match schema version 1.0. Start from the example and replace its two sample posts.</p>
+<div class="sbox"><h3>1. Get the schema</h3><p class="key" style="margin:0 0 8px">Fill in a copy of the example, using the rules below, then add it in step 2.</p>
+<ol class="key" style="margin:0 0 12px;padding-left:20px"><li><b>Download the example.</b> It holds two sample posts in the right layout.</li><li><b>Open it in a plain text editor</b>, such as TextEdit, Notepad or PyCharm. Avoid Word, which can change the quotation marks.</li><li><b>Replace the sample posts</b> with yours. For more posts, copy a whole <code>{ … }</code> post block and put a comma between blocks.</li><li><b>Save it with a name ending in <code>.json</code></b>, then add it in step 2. The file is checked before anything is added.</li></ol>
+<div class="row"><button class="btn go" type="button" id="admDlEx">Download example to edit</button><button class="btn" type="button" id="admCpEx">Copy example</button></div>
+<div class="row" style="margin-top:8px"><button class="btn" type="button" id="admDlSchema">Download schema (full rules)</button><button class="btn" type="button" id="admCpSchema">Copy schema</button></div>
+<p class="note" id="admGetMsg" aria-live="polite"></p>
+<h3 style="margin-top:16px">What to fill in</h3>
 <dl class="fields">
-<dt>File</dt><dd><code>schemaVersion</code> "1.0", optional <code>source</code>, and <code>posts</code>: up to 500</dd>
+<dt>File</dt><dd><code>schemaVersion</code> stays "1.0"; optional <code>source</code> (who prepared it); <code>posts</code>: 1 to 500</dd>
 <dt>Each post</dt><dd><code>title</code>, <code>url</code> (https), <code>date</code> (YYYY-MM-DD), <code>type</code>; optional <code>authors</code>, <code>worldwide</code> (true or false), <code>places</code></dd>
-<dt>Each place</dt><dd><code>name</code>, <code>lat</code>, <code>lng</code>, <code>country</code>, <code>region</code>, <code>precision</code></dd>
+<dt>Each place</dt><dd><code>name</code>, <code>lat</code>, <code>lng</code> (decimal degrees), <code>country</code>, <code>region</code>, <code>precision</code></dd>
+<dt>type</dt><dd id="admTypes"></dd>
+<dt>region</dt><dd id="admRegions"></dd>
+<dt>precision</dt><dd id="admPrec"></dd>
 <dt>Matching</dt><dd>A post with a url already in the atlas replaces that post. A place name already in the atlas reuses its pin.</dd>
 </dl>
-<div class="row"><button class="btn go" type="button" id="admDlSchema">Download schema</button><button class="btn" type="button" id="admCpSchema">Copy schema</button></div>
-<div class="row" style="margin-top:8px"><button class="btn" type="button" id="admDlEx">Download example</button><button class="btn" type="button" id="admCpEx">Copy example</button></div>
+<p class="note">Write <code>type</code>, <code>region</code> and <code>precision</code> exactly as listed.</p>
 </div>
 <div class="sbox"><h3>2. Add a JSON file</h3>
 <div class="drop" id="admDrop"><p style="margin:0 0 10px">Drop a .json file here, or</p><button class="btn go" type="button" id="admPick">Choose JSON file</button><input type="file" id="admFile" accept=".json,application/json" class="vh" tabindex="-1" aria-hidden="true"></div>
@@ -587,9 +594,14 @@ input[type=password]{min-height:44px;font-size:16px;border:1px solid var(--line)
 <button class="btn go" type="button" id="admApply" hidden>Preview in atlas</button>
 </div>
 <div class="sbox"><h3>3. Previewed imports (not public yet)</h3><ul class="stg" id="admList"></ul><button class="btn" type="button" id="admClear" hidden>Remove all imports</button>
-<h3 style="margin-top:20px">4. Publish</h3><ol class="key" style="margin:0 0 10px;padding-left:20px"><li>Enter the team password, so the team data can be encrypted again.</li><li>Choose <b>Save updated index.html</b>.</li><li>Replace <code>index.html</code> in the website's GitHub folder with the saved file. Keep the name exactly <code>index.html</code>.</li><li>Commit and push. Visitors see the new posts once GitHub Pages finishes updating, usually within a few minutes.</li></ol>
+<h3 style="margin-top:20px">4. Publish</h3><p class="key" style="margin:0 0 10px">Choose how to add the previewed posts and places.</p>
+<fieldset style="border:0;margin:0 0 12px;padding:0;display:grid;gap:10px"><legend class="vh">How to add the previewed posts and places</legend>
+<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="radio" name="admMode" id="admModeNow" style="margin-top:5px"><span><b>Update the current index directly</b><br><span class="note" id="admNowNote">Pick <code>index.html</code> in the website's folder. The new posts and places are written into that file.</span></span></label>
+<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="radio" name="admMode" id="admModeNew" style="margin-top:5px"><span><b>Generate a new index</b><br><span class="note">Downloads a separate file with today's date in its name, <code id="admNewName"></code>. The current index is not changed.</span></span></label>
+</fieldset>
 <div class="f"><label for="admPw2">Team password</label><input id="admPw2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-<div class="row" id="admSingleRow" hidden style="margin-top:8px"><button class="btn go" type="button" id="admSaveFile">Save updated index.html</button></div>
+<div class="row" id="admSingleRow" hidden style="margin-top:8px"><button class="btn go" type="button" id="admSaveFile" disabled>Choose an option above</button></div>
+<p class="note" style="margin:8px 0 0">The team password is needed to encrypt the author credits again. Either way, the public website changes only after <code>index.html</code> is committed and pushed to GitHub.</p>
 <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Separate data files (not needed for the one-file website)</summary>
 <div class="row" style="margin-top:10px"><button class="btn" type="button" id="admDlData">Download data.json</button><button class="btn" type="button" id="admDlTeam">Download team.json</button><button class="btn" type="button" id="admCpData">Copy data.json</button></div>
 </details>
@@ -1887,6 +1899,7 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
             E.types.includes(s.type) || a(d + ".type", "must be one of: " + E.types.join(", ")),
             s.authors != null && !Mt(s.authors, 0, 300) && a(d + ".authors", "must be text of up to 300 characters"),
             s.worldwide != null && typeof s.worldwide != "boolean" && a(d + ".worldwide", "must be true or false"));
+          /^Example:/.test(s.title) && n.push(d + " is still a sample post from the example file. Replace it before publishing");
           const h = s.places == null ? [] : s.places;
           (Array.isArray(h)
             ? (h.length > 50 && a(d + ".places", "holds " + h.length + " places; a post can hold at most 50"),
@@ -1951,6 +1964,7 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
         (r("#admResult").innerHTML = ""),
         (r("#admApply").hidden = !0),
         (r("#admMsg").textContent = ""),
+        (r("#admGetMsg").textContent = ""),
         (r("#admOut").hidden = !0),
         (r("#admPw2").value = ""),
         t ? ((F = Ye().filter((n) => n && Array.isArray(n.posts) && !re({ schemaVersion: "1.0", posts: n.posts }).E.length)), kt()) : (F = []),
@@ -2025,6 +2039,13 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
           (r("#admResult").innerHTML = `<p class="err" style="margin-top:12px">${w(e)} is not valid JSON: ${w(a.message)}</p>`));
         return;
       }
+      if ($t(n) && n.$defs) {
+        ((V = null),
+          (r("#admApply").hidden = !0),
+          (r("#admResult").innerHTML =
+            `<p class="err" style="margin-top:12px">${w(e)} is the schema, which only lists the rules. Fill in the example file from step 1 and add that instead.</p>`));
+        return;
+      }
       Xe(re(n), e);
     },
     ce = function (t, e, n) {
@@ -2035,6 +2056,8 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
     },
     en = function () {
       r("#admSingleRow").hidden = !fe;
+      for (const [l, g] of [["#admTypes", E.types], ["#admRegions", E.regions], ["#admPrec", qe]])
+        r(l).innerHTML = g.map((o) => `<code>${w(o)}</code>`).join(", ");
       const t = async () => {
         const l = r("#admPw"),
           g = l.value.trim(),
@@ -2068,13 +2091,13 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
         }));
       const e = (l) => JSON.stringify(l, null, 2);
       (r("#admDlSchema").addEventListener("click", async () => {
-        r("#admMsg").textContent = await dt("JPHD_Atlas_Import_Schema.json", e(pt.schema));
+        r("#admGetMsg").textContent = await dt("JPHD_Atlas_Import_Schema.json", e(pt.schema));
       }),
-        r("#admCpSchema").addEventListener("click", () => ne(e(pt.schema), "Schema")),
+        r("#admCpSchema").addEventListener("click", () => ne(e(pt.schema), "Schema", "#admGetMsg")),
         r("#admDlEx").addEventListener("click", async () => {
-          r("#admMsg").textContent = await dt("JPHD_Atlas_Import_Example.json", e(pt.example));
+          r("#admGetMsg").textContent = await dt("JPHD_Atlas_Import_Example.json", e(pt.example));
         }),
-        r("#admCpEx").addEventListener("click", () => ne(e(pt.example), "Example")));
+        r("#admCpEx").addEventListener("click", () => ne(e(pt.example), "Example", "#admGetMsg")));
       const n = r("#admFile"),
         a = r("#admDrop");
       (r("#admPick").addEventListener("click", () => n.click()),
@@ -2149,10 +2172,20 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
       (r("#admDlTeam").addEventListener("click", (l) => u(l.currentTarget, async () => dt("team.json", JSON.stringify(await tn())))),
         r("#admSaveFile").addEventListener("click", (l) =>
           u(l.currentTarget, async () => {
-            const g = ce(ce(En(), "jphd-data", le()), "jphd-team", await tn());
-            return dt("index.html", g, "text/html");
+            if (!F.length) throw new Error("Nothing to add yet. Preview a JSON file in step 2 first.");
+            return r("#admModeNow").checked ? updateIndex() : newIndex();
           }),
         ));
+      const label = () => {
+        const b = r("#admSaveFile");
+        r("#admNewName").textContent = indexName();
+        b.disabled = !r("#admModeNow").checked && !r("#admModeNew").checked;
+        b.textContent = b.disabled ? "Choose an option above" : r("#admModeNow").checked ? "Update index.html" : "Generate " + indexName();
+      };
+      (r("#admModeNow").addEventListener("change", label), r("#admModeNew").addEventListener("change", label), label());
+      window.showOpenFilePicker ||
+        (r("#admNowNote").textContent =
+          "This browser cannot write to your folder, so an updated index.html is downloaded for you to replace the old one with. Chrome and Edge on a computer can update it directly.");
     },
     nn = function () {
       r("#ctCopyAddr").addEventListener("click", async () => {
@@ -3017,9 +3050,9 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
       return "Downloads are blocked here. Use Copy instead.";
     }
   }
-  async function ne(t, e) {
+  async function ne(t, e, m) {
     const n = r("#admOut"),
-      a = r("#admMsg");
+      a = r(m || "#admMsg");
     try {
       (await navigator.clipboard.writeText(t), (n.hidden = !0), (a.textContent = e + " copied."));
     } catch {
@@ -3075,6 +3108,56 @@ var d3=(()=>{var en=Object.defineProperty;var Di=Object.getOwnPropertyDescriptor
       throw new Error("The team password is not right.");
     }
     return $n(t, Cn());
+  }
+  const indexName = () => "index_" + It() + ".html",
+    blockOf = (t, e) => {
+      const n = t.match(new RegExp('<script type="application/json" id="' + e + '">([\\s\\S]*?)<\/script>'));
+      return n && JSON.parse(n[1]);
+    },
+    withPosts = (t, e) => ce(ce(t, "jphd-data", le()), "jphd-team", e);
+  let heldIndex = null;
+  async function newIndex() {
+    return dt(indexName(), withPosts(En(), await tn()), "text/html");
+  }
+  // Writes into the index.html the admin picks. The picked file is the base, so newer page edits in it are kept.
+  async function updateIndex() {
+    const team = await tn();
+    if (!window.showOpenFilePicker) return dt("index.html", withPosts(En(), team), "text/html");
+    let file = heldIndex;
+    heldIndex = null;
+    if (!file)
+      try {
+        [file] = await window.showOpenFilePicker({ types: [{ description: "Atlas index", accept: { "text/html": [".html"] } }] });
+      } catch (e) {
+        if (e.name === "AbortError") return "Cancelled. Nothing was changed.";
+        throw new Error("The file picker could not open. Try again, or generate a new index instead.");
+      }
+    const text = await (await file.getFile()).text();
+    let data = null;
+    try {
+      data = blockOf(text, "jphd-data");
+    } catch {}
+    if (!data || !Array.isArray(data.a)) throw new Error(file.name + " is not an atlas index, so it was not changed.");
+    const have = new Set(R.map((e) => ct(nt(e)))),
+      lost = data.a.filter((e) => !have.has(ct(nt({ u: e[1] })))).length;
+    if (lost)
+      throw new Error(
+        file.name + " holds " + k(lost) + " post" + (lost === 1 ? "" : "s") + " this page does not have, so it was not changed. Publish that file first, reload this page, then try again.",
+      );
+    const next = withPosts(text, team);
+    try {
+      if (file.requestPermission && (await file.requestPermission({ mode: "readwrite" })) !== "granted") return "Permission was not given. Nothing was changed.";
+      const out = await file.createWritable();
+      await out.write(next);
+      await out.close();
+    } catch (e) {
+      if (e.name === "SecurityError") {
+        heldIndex = file;
+        return "The browser needs one more click. Choose Update index.html again to finish.";
+      }
+      throw new Error(file.name + " could not be written, so it was not changed. Generate a new index instead.");
+    }
+    return "Updated " + file.name + ": it now holds " + k(R.length) + " posts and " + k($.length) + " places. Commit and push it to GitHub to update the website.";
   }
   const En = () =>
       /<script src="[^"]*datamaps\.world/.test(Ht)

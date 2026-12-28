@@ -1,10 +1,8 @@
 # New York University School of Global Public Health, Journal of Public Health Disasters Interactive Map 
-This is the Journal of Public Health Disaster's interactive visual map showcasing the breadth o the articles our journal has written since its founding in 2021. We are affiliated with New York Unievrsities, School of Global Public Health under the guidance of Dr. Robyn Gershon
-and Dr. Alexis Merdjanoff. 
+This is the Journal of Public Health Disaster at New York Universities interactive visual map showcasing the breadth o the articles our journal has written since its founding in 2021. We are affiliated with New York University, School of Global Public Health under the guidance of Dr. Robyn Gershon and Dr. Alexis Merdjanoff. 
 
 Here is our map: 
 https://rt2927.github.io/NYU_JPHD_MAP/
-
 
 
 About Us:
